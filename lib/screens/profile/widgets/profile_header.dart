@@ -14,7 +14,18 @@ class ProfileHeader extends StatefulWidget {
 
 class _ProfileHeaderState extends State<ProfileHeader> {
   final UserService _userService = UserService();
+  String getRoleText(String role) {
+    switch (role) {
+      case "super_admin":
+        return "👑 Super Administrator";
 
+      case "admin":
+        return "🛡️ Administrator";
+
+      default:
+        return "👤 Citizen";
+    }
+  }
   @override
   Widget build(BuildContext context) {
     final settings = context.watch<SettingsService>();
@@ -75,7 +86,26 @@ class _ProfileHeaderState extends State<ProfileHeader> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
+              const SizedBox(height: 8),
 
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  getRoleText(user.role),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+              ),
               const SizedBox(height: 6),
 
               Text(

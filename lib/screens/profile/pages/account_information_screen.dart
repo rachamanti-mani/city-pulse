@@ -342,6 +342,7 @@ Widget build(BuildContext context) {
                               phone: _phoneController.text.trim(),
                               city: _cityController.text.trim(),
                               reputation: user!.reputation,
+                              role: user!.role,
                             );
                           });
 

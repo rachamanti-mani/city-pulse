@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 
-import '../../admin/admin_panel_screen.dart';
+import '../../admin/admin_dashboard_screen.dart';
 import '../pages/emergency_contacts_page.dart';
 import '../pages/my_contributions_screen.dart';
 
 class ProfileMenuCard extends StatelessWidget {
-  const ProfileMenuCard({super.key});
+  final bool isAdmin;
+
+  ProfileMenuCard({
+    super.key,
+    required this.isAdmin,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +25,6 @@ class ProfileMenuCard extends StatelessWidget {
       ),
       child: Column(
         children: [
-
           _buildItem(
             Icons.campaign,
             "My Contributions",
@@ -32,14 +36,6 @@ class ProfileMenuCard extends StatelessWidget {
                 ),
               );
             },
-          ),
-
-          const Divider(height: 1),
-
-          _buildItem(
-            Icons.bookmark,
-            "Saved Places",
-                () {},
           ),
 
           const Divider(height: 1),
@@ -57,20 +53,23 @@ class ProfileMenuCard extends StatelessWidget {
             },
           ),
 
-          const Divider(height: 1),
+          // Show only for Admins
+          if (isAdmin) ...[
+            const Divider(height: 1),
 
-          _buildItem(
-            Icons.admin_panel_settings,
-            "Admin Panel",
-                () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const AdminPanelScreen(),
-                ),
-              );
-            },
-          ),
+            _buildItem(
+              Icons.admin_panel_settings,
+              "Admin Panel",
+                  () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const AdminDashboardScreen(),
+                  ),
+                );
+              },
+            ),
+          ],
         ],
       ),
     );

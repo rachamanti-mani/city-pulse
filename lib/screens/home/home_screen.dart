@@ -55,6 +55,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
       debugPrint("Traffic: ${data.traffic}");
 
+      if (!mounted) return;
+
       setState(() {
         areaStatus = data;
       });
@@ -66,6 +68,8 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final data = await _newsService.getLatestNews();
 
+      if (!mounted) return;
+
       setState(() {
         newsList = data;
       });
@@ -76,6 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> loadEvents() async {
     try {
       final data = await _eventService.getLatestEvents();
+      if (!mounted) return;
 
       setState(() {
         eventList = data;
@@ -89,12 +94,17 @@ class _HomeScreenState extends State<HomeScreen> {
       Position position = await LocationService().getCurrentLocation();
       String city = await LocationService().getCurrentAddress();
 
+      if (!mounted) return;
+
       setState(() {
         currentPosition = position;
         locationText = city;
       });
     } catch (e) {
-      print(e);
+      debugPrint(e.toString());
+
+      if (!mounted) return;
+
       setState(() {
         locationText = "Location Unavailable";
       });

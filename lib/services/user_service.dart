@@ -25,6 +25,7 @@ class UserService {
       phone: data['phone'] ?? '',
       city: data['city'] ?? '',
       reputation: data['reputation'] ?? 0,
+      role: (data['role'] ?? 'citizen').toString().trim(),
     );
   }
 
@@ -62,6 +63,7 @@ class UserService {
         phone: data['phone'] ?? '',
         city: data['city'] ?? '',
         reputation: data['reputation'] ?? 0,
+        role: (data['role'] ?? 'citizen').toString().trim(),
       );
     });
   }

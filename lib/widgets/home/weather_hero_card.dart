@@ -31,12 +31,16 @@ class _WeatherHeroCardState extends State<WeatherHeroCard> {
         position.longitude,
       );
 
+      if (!mounted) return;
+
       setState(() {
         weatherData = data;
         isLoading = false;
       });
     } catch (e) {
       debugPrint("Weather Error: $e");
+
+      if (!mounted) return;
 
       setState(() {
         isLoading = false;
