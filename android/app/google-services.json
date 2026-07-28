@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1000020440315",
+    "project_id": "city-pulse-0312",
+    "storage_bucket": "city-pulse-0312.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1000020440315:android:fc047c1cddee3bbb74ec5e",
+        "android_client_info": {
+          "package_name": "com.example.city_pulse"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAEP4BQqIuU2d9hSKHPFsoLs--spPM2CMs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
