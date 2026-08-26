@@ -19,8 +19,7 @@ class AccountInformationScreen extends StatefulWidget {
 class _AccountInformationScreenState
     extends State<AccountInformationScreen> {
 
-final UserService _userService = UserService();
-final ProfileImageService _profileImageService = ProfileImageService();
+  final UserService _userService = UserService.instance;final ProfileImageService _profileImageService = ProfileImageService();
 
 final ImagePicker _picker = ImagePicker();
 final _formKey = GlobalKey<FormState>();

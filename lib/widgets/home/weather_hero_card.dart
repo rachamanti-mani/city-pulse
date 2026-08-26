@@ -110,13 +110,15 @@ class _WeatherHeroCardState extends State<WeatherHeroCard> {
   Widget build(BuildContext context) {
     if (isLoading) {
       return Container(
-        height: 230,
+        height: 155,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             colors: [
               Color(0xFF1976D2),
               Color(0xFF42A5F5),
             ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(22),
         ),
@@ -130,7 +132,7 @@ class _WeatherHeroCardState extends State<WeatherHeroCard> {
 
     if (weatherData == null) {
       return Container(
-        height: 230,
+        height: 155,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             colors: [
@@ -145,7 +147,7 @@ class _WeatherHeroCardState extends State<WeatherHeroCard> {
             "Unable to load weather",
             style: TextStyle(
               color: Colors.white,
-              fontSize: 18,
+              fontSize: 16,
             ),
           ),
         ),
@@ -160,7 +162,10 @@ class _WeatherHeroCardState extends State<WeatherHeroCard> {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(22),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 16,
+      ),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
@@ -171,127 +176,158 @@ class _WeatherHeroCardState extends State<WeatherHeroCard> {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                "$temp°C",
-                style: const TextStyle(
-                  fontSize: 44,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-              Icon(
-                getWeatherIcon(weather),
-                color: Colors.amber,
-                size: 50,
-              ),
-            ],
+        boxShadow: [
+          BoxShadow(
+            color: Colors.blue.withValues(alpha: 0.16),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
           ),
-
-          const SizedBox(height: 8),
-
-          Text(
-            weather,
-            style: const TextStyle(
-              fontSize: 18,
-              color: Colors.white70,
+        ],
+      ),
+      child: Row(
+        children: [
+          // Temperature + condition
+          Expanded(
+            flex: 2,
+            child: Row(
+              children: [
+                Text(
+                  "$temp°C",
+                  style: const TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      getWeatherIcon(weather),
+                      color: Colors.amber,
+                      size: 27,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      weather,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
 
-          const SizedBox(height: 24),
-
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _WeatherItem(
-                icon: Icons.water_drop,
-                value: "$humidity%",
-                label: "Humidity",
-              ),
-              _WeatherItem(
-                icon: Icons.air,
-                value: "${wind.toStringAsFixed(1)} m/s",
-                label: "Wind",
-              ),
-            ],
+          _CompactWeatherItem(
+            icon: Icons.water_drop,
+            value: "$humidity%",
+            label: "Humidity",
           ),
 
-          const SizedBox(height: 18),
+          _CompactWeatherItem(
+            icon: Icons.air,
+            value: "${wind.toStringAsFixed(1)}",
+            label: "Wind",
+            suffix: "m/s",
+          ),
 
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _WeatherItem(
-                icon: Icons.thermostat,
-                value: "$feelsLike°C",
-                label: "Feels",
-              ),
-              _WeatherItem(
-                icon: Icons.favorite,
-                value: getHealthStatus(),
-                color: Colors.redAccent,
-                label: "Health",
-              ),
-            ],
+          _CompactWeatherItem(
+            icon: Icons.thermostat,
+            value: "$feelsLike°C",
+            label: "Feels",
+          ),
+
+          _CompactWeatherItem(
+            icon: Icons.favorite,
+            value: getHealthStatus(),
+            label: "Health",
+            color: Colors.redAccent,
           ),
         ],
       ),
     );
   }
-}
-class _WeatherItem extends StatelessWidget {
-final IconData icon;
-final String value;
-final String label;
-final Color? color;
 
-const _WeatherItem({
-required this.icon,
-required this.value,
-required this.label,
-  this.color,
-
-});
-
-@override
-Widget build(BuildContext context) {
-return SizedBox(
-width: 120,
-child: Column(
-children: [
-  Icon(
-    icon,
-    color: color ?? Colors.white,
-    size: 26,
-  ),
-const SizedBox(height: 8),
-Text(
-value,
-textAlign: TextAlign.center,
-style: const TextStyle(
-color: Colors.white,
-fontWeight: FontWeight.bold,
-fontSize: 16,
-),
-),
-const SizedBox(height: 4),
-Text(
-label,
-textAlign: TextAlign.center,
-style: const TextStyle(
-color: Colors.white70,
-fontSize: 13,
-),
-),
-],
-),
-);
 }
+class _CompactWeatherItem extends StatelessWidget {
+  final IconData icon;
+  final String value;
+  final String label;
+  final String? suffix;
+  final Color? color;
+
+  const _CompactWeatherItem({
+    required this.icon,
+    required this.value,
+    required this.label,
+    this.suffix,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 82),
+        margin: const EdgeInsets.only(left: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        decoration: BoxDecoration(
+          border: Border(
+            left: BorderSide(
+              color: Colors.white.withValues(alpha: 0.22),
+            ),
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              color: color ?? Colors.white,
+              size: 21,
+            ),
+            const SizedBox(height: 4),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                value,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+            if (suffix != null)
+              Text(
+                suffix!,
+                style: const TextStyle(
+                  color: Colors.white70,
+                  fontSize: 9,
+                ),
+              ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white70,
+                fontSize: 10,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
+

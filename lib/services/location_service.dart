@@ -1,6 +1,5 @@
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:flutter/foundation.dart';
 class LocationService {
 
   Future<Position> getCurrentLocation() async {
@@ -29,26 +28,47 @@ class LocationService {
 
     return await Geolocator.getCurrentPosition();
   }
-  Future<String> getCurrentAddress() async {
-    Position position = await getCurrentLocation();
+  Future<String> getCurrentAddress({
+    Position? position,
+  }) async {
+    final Position currentPosition =
+        position ?? await getCurrentLocation();
 
-    List<Placemark> placemarks = await placemarkFromCoordinates(
-      position.latitude,
-      position.longitude,
+    final List<Placemark> placemarks =
+    await placemarkFromCoordinates(
+      currentPosition.latitude,
+      currentPosition.longitude,
     );
 
-    Placemark place = placemarks.first;
+    if (placemarks.isEmpty) {
+      throw Exception("No address found");
+    }
 
-    print("Latitude : ${position.latitude}");
-    print("Longitude: ${position.longitude}");
+    final Placemark place = placemarks.first;
 
-    print("Street: ${place.street}");
-    print("SubLocality: ${place.subLocality}");
+    print("Latitude: ${currentPosition.latitude}");
+    print("Longitude: ${currentPosition.longitude}");
     print("Locality: ${place.locality}");
     print("SubAdmin: ${place.subAdministrativeArea}");
     print("Admin: ${place.administrativeArea}");
     print("Country: ${place.country}");
 
-    return "${place.locality}, ${place.administrativeArea}";
+    final String locality = place.locality?.trim() ?? "";
+    final String administrativeArea =
+        place.administrativeArea?.trim() ?? "";
+
+    if (locality.isNotEmpty && administrativeArea.isNotEmpty) {
+      return "$locality, $administrativeArea";
+    }
+
+    if (locality.isNotEmpty) {
+      return locality;
+    }
+
+    if (administrativeArea.isNotEmpty) {
+      return administrativeArea;
+    }
+
+    throw Exception("Address details unavailable");
   }
 }

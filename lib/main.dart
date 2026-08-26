@@ -5,8 +5,6 @@ import 'package:provider/provider.dart';
 import 'app.dart';
 import 'firebase_options.dart';
 import 'services/complaint_service.dart';
-import 'services/settings_service.dart';
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -14,8 +12,7 @@ Future<void> main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
-
-  final settingsService = SettingsService();
+  //await FCMService.instance.initialize();
 
   final complaintService = ComplaintService();
   await complaintService.load();
@@ -23,7 +20,6 @@ Future<void> main() async {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider.value(value: settingsService),
         ChangeNotifierProvider.value(value: complaintService),
       ],
       child: const CityPulseApp(),

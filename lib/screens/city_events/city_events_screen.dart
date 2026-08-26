@@ -4,6 +4,7 @@ import '../../models/city_event.dart';
 import '../../services/city_event_service.dart';
 import '../city_update_details/city_update_details_screen.dart';
 import '../events/post_event_screen.dart';
+import 'package:share_plus/share_plus.dart';
 
 class CityEventsScreen extends StatefulWidget {
   const CityEventsScreen({super.key});
@@ -63,7 +64,7 @@ class _CityEventsScreenState extends State<CityEventsScreen> {
           : ListView.separated(
         padding: const EdgeInsets.all(16),
         itemCount: eventList.length,
-        separatorBuilder: (_, __) =>
+        separatorBuilder: (_, _) =>
         const Divider(height: 30),
         itemBuilder: (context, index) {
           final event = eventList[index];
@@ -80,6 +81,8 @@ class _CityEventsScreenState extends State<CityEventsScreen> {
                     location: event.location,
                     date: event.date,
                     time: event.time,
+                    referenceId: event.id,
+                    contentType: 'event',
                   ),
                 ),
               );

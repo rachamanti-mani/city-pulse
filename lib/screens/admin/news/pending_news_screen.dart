@@ -1,5 +1,11 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+
+import '../../../features/news/models/news_model.dart';
+import '../../../features/news/services/news_service.dart';
+import '../../../services/admin_settings_service.dart';
+
+import 'news_card.dart';
+import 'news_details_screen.dart';
 
 class PendingNewsScreen extends StatefulWidget {
   const PendingNewsScreen({super.key});
@@ -9,30 +15,116 @@ class PendingNewsScreen extends StatefulWidget {
 }
 
 class _PendingNewsScreenState extends State<PendingNewsScreen> {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final NewsService _newsService = NewsService.instance;
 
-  Future<void> _updateStatus(
-      String docId,
-      String status,
-      ) async {
-    await _firestore
-        .collection('city_news')
-        .doc(docId)
-        .update({
-      'status': status,
-    });
+  Future<void> _approveNews(NewsModel news) async {
+    try {
+      await _newsService.approveNews(
+        newsId: news.id,
+        adminId: "admin",
+      );
 
-    if (!mounted) return;
+      final shouldNotify =
+      await AdminSettingsService.instance
+          .getNotifyOnApproval();
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          status == "approved"
-              ? "News Approved"
-              : "News Rejected",
+      if (shouldNotify) {
+        // We'll connect the existing News
+        // notification here after checking
+        // NewsService's approval behavior.
+      }
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("News Approved Successfully"),
         ),
-      ),
-    );
+      );
+    } catch (e) {
+      debugPrint(e.toString());
+    }
+  }
+
+  Future<void> _rejectNews(NewsModel news) async {
+    final requireReason =
+    await AdminSettingsService.instance
+        .getRequireRejectionReason();
+
+    String reason = "Rejected by Admin";
+
+    if (requireReason) {
+      final controller = TextEditingController();
+
+      final result = await showDialog<String>(
+        context: context,
+        builder: (context) {
+          return AlertDialog(
+            title: const Text("Reject News"),
+            content: TextField(
+              controller: controller,
+              maxLines: 4,
+              decoration: const InputDecoration(
+                labelText: "Rejection Reason",
+                hintText: "Enter the reason for rejection",
+                border: OutlineInputBorder(),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+                child: const Text("Cancel"),
+              ),
+              ElevatedButton(
+                onPressed: () {
+                  final text =
+                  controller.text.trim();
+
+                  if (text.isEmpty) {
+                    return;
+                  }
+
+                  Navigator.pop(context, text);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red,
+                  foregroundColor: Colors.white,
+                ),
+                child: const Text("Reject"),
+              ),
+            ],
+          );
+        },
+      );
+
+      controller.dispose();
+
+      if (result == null) {
+        return;
+      }
+
+      reason = result;
+    }
+
+    try {
+      await _newsService.rejectNews(
+        newsId: news.id,
+        adminId: "admin",
+        reason: reason,
+      );
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text("News Rejected"),
+        ),
+      );
+    } catch (e) {
+      debugPrint(e.toString());
+    }
   }
 
   @override
@@ -42,150 +134,64 @@ class _PendingNewsScreenState extends State<PendingNewsScreen> {
         title: const Text("Pending News"),
         centerTitle: true,
       ),
-      body: StreamBuilder<QuerySnapshot>(
-        stream: _firestore
-            .collection('city_news')
-            .where('status', isEqualTo: 'pending')
-            .snapshots(),
+
+      body: StreamBuilder<List<NewsModel>>(
+        stream: _newsService.pendingNewsStream(),
         builder: (context, snapshot) {
 
-          if (snapshot.connectionState ==
-              ConnectionState.waiting) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
               child: CircularProgressIndicator(),
             );
           }
 
-          if (!snapshot.hasData ||
-              snapshot.data!.docs.isEmpty) {
+          if (snapshot.hasError) {
+            return Center(
+              child: Text(snapshot.error.toString()),
+            );
+          }
+
+          final newsList = snapshot.data ?? [];
+
+          if (newsList.isEmpty) {
             return const Center(
               child: Text(
                 "No Pending News",
-                style: TextStyle(fontSize: 18),
+                style: TextStyle(
+                  fontSize: 18,
+                ),
               ),
             );
           }
 
-          final news = snapshot.data!.docs;
-
           return ListView.builder(
             padding: const EdgeInsets.all(16),
-            itemCount: news.length,
+            itemCount: newsList.length,
             itemBuilder: (context, index) {
 
-              final doc = news[index];
+              final news = newsList[index];
 
-              final data =
-              doc.data() as Map<String, dynamic>;
+              return NewsCard(
+                news: news,
 
-              return Card(
-                margin: const EdgeInsets.only(bottom: 18),
-                elevation: 4,
-                shape: RoundedRectangleBorder(
-                  borderRadius:
-                  BorderRadius.circular(18),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                    children: [
-
-                      Text(
-                        data['title'] ?? '',
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                        ),
+                onView: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => NewsDetailsScreen(
+                        news: news,
                       ),
+                    ),
+                  );
+                },
 
-                      const SizedBox(height: 8),
+                onApprove: () async {
+                  await _approveNews(news);
+                },
 
-                      Text(
-                        data['description'] ?? '',
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      Row(
-                        children: [
-
-                          const Icon(
-                            Icons.location_on,
-                            color: Colors.red,
-                          ),
-
-                          const SizedBox(width: 4),
-
-                          Expanded(
-                            child: Text(
-                              data['location'] ??
-                                  "Unknown",
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 18),
-
-                      Row(
-                        children: [
-
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: () {
-                                _updateStatus(
-                                  doc.id,
-                                  "approved",
-                                );
-                              },
-                              icon: const Icon(
-                                Icons.check,
-                              ),
-                              label: const Text(
-                                "Approve",
-                              ),
-                              style:
-                              ElevatedButton.styleFrom(
-                                backgroundColor:
-                                Colors.green,
-                                foregroundColor:
-                                Colors.white,
-                              ),
-                            ),
-                          ),
-
-                          const SizedBox(width: 12),
-
-                          Expanded(
-                            child: ElevatedButton.icon(
-                              onPressed: () {
-                                _updateStatus(
-                                  doc.id,
-                                  "rejected",
-                                );
-                              },
-                              icon: const Icon(
-                                Icons.close,
-                              ),
-                              label: const Text(
-                                "Reject",
-                              ),
-                              style:
-                              ElevatedButton.styleFrom(
-                                backgroundColor:
-                                Colors.red,
-                                foregroundColor:
-                                Colors.white,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+                onReject: () async {
+                  await _rejectNews(news);
+                },
               );
             },
           );

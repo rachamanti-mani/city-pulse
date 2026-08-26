@@ -104,7 +104,7 @@ class ComplaintCategoryScreen extends StatelessWidget {
                       radius: 30,
                       backgroundColor:
                       (item["color"] as Color)
-                          .withOpacity(.15),
+                          .withValues(alpha: .15),
                       child: Icon(
                         item["icon"] as IconData,
                         color: item["color"] as Color,

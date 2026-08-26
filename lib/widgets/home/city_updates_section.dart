@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../features/news/models/news_model.dart';
+
 import '../../models/city_event.dart';
-import '../../models/city_news.dart';
+
 import '../../screens/city_events/city_events_screen.dart';
 import '../../screens/city_news/city_news_screen.dart';
 
 class CityUpdatesSection extends StatelessWidget {
-  final List<CityNews> newsList;
+  final List<NewsModel> newsList;
   final List<CityEvent> eventList;
 
   const CityUpdatesSection({
@@ -28,6 +30,7 @@ class CityUpdatesSection extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+
             const Row(
               children: [
                 Icon(
@@ -61,6 +64,7 @@ class CityUpdatesSection extends StatelessWidget {
             ),
 
             const SizedBox(height: 12),
+
             if (newsList.isEmpty)
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 10),
@@ -86,6 +90,7 @@ class CityUpdatesSection extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+
                         Text(
                           news.title,
                           style: const TextStyle(
@@ -103,6 +108,16 @@ class CityUpdatesSection extends StatelessWidget {
                           style: const TextStyle(
                             color: Colors.grey,
                             fontSize: 14,
+                          ),
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        Text(
+                          news.location,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey,
                           ),
                         ),
 
@@ -156,6 +171,7 @@ class CityUpdatesSection extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+
                         Text(
                           event.title,
                           style: const TextStyle(

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import '../pages/account_information_screen.dart';
+import '../pages/about_city_pulse_screen.dart';
+import '../pages/contact_us_screen.dart';
+import '../pages/privacy_policy_screen.dart';
 
 class SupportCard extends StatelessWidget {
   const SupportCard({super.key});
@@ -32,25 +35,45 @@ class SupportCard extends StatelessWidget {
             },
           ),
 
-          const Divider(height: 1),
           _buildItem(
             Icons.info_outline,
             "About City Pulse",
-                () {},
+                () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const AboutCityPulseScreen(),
+                ),
+              );
+            },
           ),
           const Divider(height: 1),
 
           _buildItem(
             Icons.email_outlined,
             "Contact Us",
-                () {},
+                () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const ContactUsScreen(),
+                ),
+              );
+            },
           ),
           const Divider(height: 1),
 
           _buildItem(
             Icons.privacy_tip_outlined,
             "Privacy Policy",
-                () {},
+                () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const PrivacyPolicyScreen(),
+                ),
+              );
+            },
           ),
         ],
       ),

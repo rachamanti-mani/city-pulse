@@ -34,4 +34,18 @@ class CityEventService {
         .map((doc) => CityEvent.fromFirestore(doc))
         .toList();
   }
+  Stream<List<CityEvent>> getLatestEventsStream() {
+    return _firestore
+        .collection('city_events')
+        .where('status', isEqualTo: 'approved')
+        .orderBy('timestamp', descending: true)
+        .limit(4)
+        .snapshots()
+        .map((snapshot) {
+
+      return snapshot.docs
+          .map((doc) => CityEvent.fromFirestore(doc))
+          .toList();
+    });
+  }
 }

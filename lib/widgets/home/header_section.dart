@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import '../../screens/notifications/widgets/notification_badge.dart';
+import '../../screens/notifications/notification_screen.dart';
+import '../../screens/search/global_search_screen.dart';
 
 class HeaderSection extends StatelessWidget {
   final String location;
@@ -43,16 +46,14 @@ class HeaderSection extends StatelessWidget {
               backgroundColor: const Color(0xFFE3F2FD),
               child: IconButton(
                 onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text("Notifications coming soon"),
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const NotificationScreen(),
                     ),
                   );
                 },
-                icon: const Icon(
-                  Icons.notifications_none,
-                  color: Color(0xFF1565C0),
-                ),
+                icon: const NotificationBadge(),
               ),
             ),
           ],
@@ -91,16 +92,28 @@ class HeaderSection extends StatelessWidget {
 
         const SizedBox(height: 20),
 
-        TextField(
-          decoration: InputDecoration(
-            hintText: "Search hospitals, buses, places...",
-            prefixIcon: const Icon(Icons.search),
-            suffixIcon: const Icon(Icons.tune),
-            filled: true,
-            fillColor: Colors.white,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: BorderSide.none,
+        GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => GlobalSearchScreen(),
+              ),
+            );
+          },
+          child: AbsorbPointer(
+            child: TextField(
+              decoration: InputDecoration(
+                hintText: "Search City Pulse...",
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: const Icon(Icons.tune),
+                filled: true,
+                fillColor: Colors.white,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide.none,
+                ),
+              ),
             ),
           ),
         ),

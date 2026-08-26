@@ -1,7 +1,6 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
-class UserDetailsScreen extends StatefulWidget {
+class UserDetailsScreen extends StatelessWidget {
   final String userId;
   final Map<String, dynamic> userData;
 
@@ -11,95 +10,95 @@ class UserDetailsScreen extends StatefulWidget {
     required this.userData,
   });
 
-  @override
-  State<UserDetailsScreen> createState() =>
-      _UserDetailsScreenState();
-}
-
-class _UserDetailsScreenState
-    extends State<UserDetailsScreen> {
-  late String selectedRole;
-
-  final List<String> roles = [
-    "citizen",
-    "admin",
-    "super_admin",
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    selectedRole =
-        widget.userData["role"] ?? "citizen";
-  }
-
-  Future<void> _saveRole() async {
-    await FirebaseFirestore.instance
-        .collection("users")
-        .doc(widget.userId)
-        .update({
-      "role": selectedRole,
-    });
-
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text("Role Updated Successfully"),
+  Widget infoTile({
+    required IconData icon,
+    required String title,
+    required String value,
+  }) {
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      child: ListTile(
+        leading: Icon(icon, color: Colors.blue),
+        title: Text(title),
+        subtitle: Text(
+          value.isEmpty ? "Not Available" : value,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
     );
   }
 
+  String roleText(String role) {
+    switch (role) {
+      case "super_admin":
+        return "👑 Super Administrator";
+      case "admin":
+        return "🛡️ Administrator";
+      default:
+        return "👤 Citizen";
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final role =
+    (userData["role"] ?? "citizen").toString().trim();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text("User Details"),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
         child: Column(
           children: [
 
-            ListTile(
-              leading: const Icon(Icons.person),
-              title: Text(widget.userData["name"] ?? ""),
-            ),
-
-            ListTile(
-              leading: const Icon(Icons.email),
-              title: Text(widget.userData["email"] ?? ""),
-            ),
-
-            const SizedBox(height: 30),
-
-            DropdownButtonFormField<String>(
-              value: selectedRole,
-              decoration: const InputDecoration(
-                labelText: "User Role",
-                border: OutlineInputBorder(),
+            const CircleAvatar(
+              radius: 45,
+              child: Icon(
+                Icons.person,
+                size: 50,
               ),
-              items: roles.map((role) {
-                return DropdownMenuItem(
-                  value: role,
-                  child: Text(role),
-                );
-              }).toList(),
-              onChanged: (value) {
-                setState(() {
-                  selectedRole = value!;
-                });
-              },
             ),
 
-            const SizedBox(height: 25),
+            const SizedBox(height: 20),
 
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: _saveRole,
-                child: const Text("Save Role"),
-              ),
+            infoTile(
+              icon: Icons.person,
+              title: "Full Name",
+              value: userData["fullName"] ?? "",
+            ),
+
+            infoTile(
+              icon: Icons.email,
+              title: "Email",
+              value: userData["email"] ?? "",
+            ),
+
+            infoTile(
+              icon: Icons.phone,
+              title: "Phone",
+              value: userData["phone"] ?? "",
+            ),
+
+            infoTile(
+              icon: Icons.location_city,
+              title: "City",
+              value: userData["city"] ?? "",
+            ),
+
+            infoTile(
+              icon: Icons.workspace_premium,
+              title: "Role",
+              value: roleText(role),
+            ),
+
+            infoTile(
+              icon: Icons.star,
+              title: "Reputation",
+              value: "${userData["reputation"] ?? 0}",
             ),
           ],
         ),

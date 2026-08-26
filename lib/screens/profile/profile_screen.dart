@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../services/role_service.dart';
+import '../../models/user_model.dart';
+import '../../services/user_service.dart';
 import 'widgets/citizen_impact_card.dart';
 import 'widgets/logout_button.dart';
 import 'widgets/profile_footer.dart';
@@ -17,64 +18,57 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  bool isAdmin = false;
-  bool isLoading = true;
-
+  int _impactRefreshKey = 0;
   @override
-  void initState() {
-    super.initState();
-    _loadRole();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    _impactRefreshKey++;
   }
-
-  Future<void> _loadRole() async {
-    final role = await RoleService.getCurrentUserRole();
-
-    if (!mounted) return;
-
-    setState(() {
-      isAdmin = role == "admin" || role == "super_admin";
-      isLoading = false;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-
-    if (isLoading) {
-      return const Scaffold(
-        body: Center(
-          child: CircularProgressIndicator(),
-        ),
-      );
-    }
-
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FB),
       appBar: AppBar(
         title: const Text("Profile"),
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            const ProfileHeader(),
+      body: StreamBuilder<UserModel>(
+        stream: UserService.instance.getCurrentUserStream(),        builder: (context, snapshot) {
+          if (!snapshot.hasData) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
 
-            // Temporary debug card
+          final user = snapshot.data!;
 
-            const CitizenImpactCard(),
+          final isAdmin =
+              user.role == "admin" || user.role == "super_admin";
 
-            ProfileMenuCard(
-              isAdmin: isAdmin,
+          return SingleChildScrollView(
+            child: Column(
+              children: [
+                const ProfileHeader(),
+
+                CitizenImpactCard(
+                  refreshKey: _impactRefreshKey,
+                ),
+
+                ProfileMenuCard(
+                  isAdmin: isAdmin,
+                ),
+
+                const SettingsCard(),
+
+                const SupportCard(),
+
+                const LogoutButton(),
+
+                const ProfileFooter(),
+              ],
             ),
-
-            const SettingsCard(),
-
-            const SupportCard(),
-
-            const LogoutButton(),
-
-            const ProfileFooter(),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

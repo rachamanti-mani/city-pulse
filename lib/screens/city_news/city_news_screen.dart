@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../models/city_news.dart';
-import '../../services/city_news_service.dart';
+import '../../features/news/models/news_model.dart';
+import '../../features/news/services/news_service.dart';
 import '../city_update_details/city_update_details_screen.dart';
 import '../news/post_news_screen.dart';
 
@@ -13,10 +13,8 @@ class CityNewsScreen extends StatefulWidget {
 }
 
 class _CityNewsScreenState extends State<CityNewsScreen> {
-  final CityNewsService _newsService = CityNewsService();
-
-  List<CityNews> newsList = [];
-
+  final NewsService _newsService = NewsService.instance;
+  List<NewsModel> newsList = [];
   bool isLoading = true;
 
   @override
@@ -26,24 +24,14 @@ class _CityNewsScreenState extends State<CityNewsScreen> {
   }
 
   Future<void> loadNews() async {
-    try {
-      final data = await _newsService.getAllNews();
+    _newsService.approvedNewsStream().listen((data) {
+      if (!mounted) return;
 
-      setState(() {
-        newsList = data.skip(2).toList();
-        isLoading = false;
-      });
       setState(() {
         newsList = data;
         isLoading = false;
       });
-    } catch (e) {
-      debugPrint(e.toString());
-
-      setState(() {
-        isLoading = false;
-      });
-    }
+    });
   }
 
   @override
@@ -62,7 +50,7 @@ class _CityNewsScreenState extends State<CityNewsScreen> {
 
         itemCount: newsList.length,
 
-        separatorBuilder: (_, __) =>
+        separatorBuilder: (_, _) =>
         const Divider(height: 30),
 
         itemBuilder: (context, index) {
@@ -85,6 +73,8 @@ class _CityNewsScreenState extends State<CityNewsScreen> {
                     location: news.location,
                     date: "",
                     time: "",
+                    referenceId: news.id,
+                    contentType: 'news',
                   ),
                 ),
               );

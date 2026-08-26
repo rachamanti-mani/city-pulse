@@ -4,12 +4,21 @@ import '../../../models/contribution.dart';
 import '../../../services/contribution_service.dart';
 
 class CitizenImpactCard extends StatefulWidget {
-  const CitizenImpactCard({super.key});
+  final int refreshKey;
+
+  const CitizenImpactCard({
+    super.key,
+    required this.refreshKey,
+  });
 
   @override
   State<CitizenImpactCard> createState() =>
       _CitizenImpactCardState();
 }
+
+  @override
+  State<CitizenImpactCard> createState() =>
+      _CitizenImpactCardState();
 
 class _CitizenImpactCardState
     extends State<CitizenImpactCard> {
@@ -29,7 +38,16 @@ class _CitizenImpactCardState
     super.initState();
     loadImpact();
   }
+  @override
+  void didUpdateWidget(
+      covariant CitizenImpactCard oldWidget,
+      ) {
+    super.didUpdateWidget(oldWidget);
 
+    if (oldWidget.refreshKey != widget.refreshKey) {
+      loadImpact();
+    }
+  }
   Future<void> loadImpact() async {
     final List<Contribution> list =
     await _service.getMyContributions();

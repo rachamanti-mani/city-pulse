@@ -1,6 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+import 'event_card.dart';
+import 'event_details_screen.dart';
+
+import '../../../services/notification_service.dart';
+import '../../../services/admin_settings_service.dart';
 class PendingEventsScreen extends StatefulWidget {
   const PendingEventsScreen({super.key});
 
@@ -18,20 +23,142 @@ class _PendingEventsScreenState
       String docId,
       String status,
       ) async {
+    final normalizedStatus =
+    status.toLowerCase();
+
+    String rejectionReason =
+        "Rejected by Admin";
+
+    if (normalizedStatus == "rejected") {
+      final requireReason =
+      await AdminSettingsService.instance
+          .getRequireRejectionReason();
+
+      if (requireReason) {
+        final controller =
+        TextEditingController();
+
+        final result =
+        await showDialog<String>(
+          context: context,
+          builder: (context) {
+            return AlertDialog(
+              title: const Text("Reject Event"),
+              content: TextField(
+                controller: controller,
+                maxLines: 4,
+                decoration: const InputDecoration(
+                  labelText: "Rejection Reason",
+                  hintText:
+                  "Enter the reason for rejection",
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  child: const Text("Cancel"),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    final text =
+                    controller.text.trim();
+
+                    if (text.isEmpty) {
+                      return;
+                    }
+
+                    Navigator.pop(
+                      context,
+                      text,
+                    );
+                  },
+                  style:
+                  ElevatedButton.styleFrom(
+                    backgroundColor: Colors.red,
+                    foregroundColor: Colors.white,
+                  ),
+                  child:
+                  const Text("Reject"),
+                ),
+              ],
+            );
+          },
+        );
+
+        controller.dispose();
+
+        if (result == null) {
+          return;
+        }
+
+        rejectionReason = result;
+      }
+    }
+    final doc = await _firestore
+        .collection("city_events")
+        .doc(docId)
+        .get();
+
+    final data = doc.data();
+
+    if (data == null) return;
+
+    // Always write the new canonical lowercase status.
+    final updateData = <String, dynamic>{
+      "status": normalizedStatus,
+    };
+
+    if (normalizedStatus == "rejected") {
+      updateData["rejectionReason"] =
+          rejectionReason;
+    }
 
     await _firestore
-        .collection('city_events')
+        .collection("city_events")
         .doc(docId)
-        .update({
-      "status": status,
-    });
+        .update(updateData);
+
+    final settings = AdminSettingsService.instance;
+
+    final notifyOnApproval =
+    await settings.getNotifyOnApproval();
+
+    final notifyOnRejection =
+    await settings.getNotifyOnRejection();
+
+    final shouldNotify =
+    normalizedStatus == "approved"
+        ? notifyOnApproval
+        : notifyOnRejection;
+
+    if (shouldNotify) {
+      await NotificationService.instance.createNotification(
+        userId: data["userId"],
+        title: normalizedStatus == "approved"
+            ? "Event Approved"
+            : "Event Rejected",
+        message: normalizedStatus == "approved"
+            ? "Your event '${data["title"]}' has been approved by the City Pulse administration."
+            : "Your event '${data["title"]}' was rejected.\nReason: $rejectionReason",
+        type: "event",
+        category: "approval",
+        priority: normalizedStatus == "approved"
+            ? "medium"
+            : "high",
+        route: "/my-events",
+        referenceId: docId,
+      );
+    }
 
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          status == "approved"
+          status.toLowerCase() == "approved"
               ? "Event Approved"
               : "Event Rejected",
         ),
@@ -45,16 +172,13 @@ class _PendingEventsScreenState
       appBar: AppBar(
         title: const Text("Pending Events"),
       ),
-      body: StreamBuilder<QuerySnapshot>(
+
+      body: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
         stream: _firestore
             .collection("city_events")
-            .where(
-          "status",
-          isEqualTo: "pending",
-        )
             .snapshots(),
-        builder: (context, snapshot) {
 
+        builder: (context, snapshot) {
           if (snapshot.connectionState ==
               ConnectionState.waiting) {
             return const Center(
@@ -62,136 +186,93 @@ class _PendingEventsScreenState
             );
           }
 
-          if (!snapshot.hasData ||
-              snapshot.data!.docs.isEmpty) {
-            return const Center(
+          if (snapshot.hasError) {
+            return Center(
               child: Text(
-                "No Pending Events",
+                "Unable to load events.\n${snapshot.error}",
+                textAlign: TextAlign.center,
               ),
             );
           }
 
-          final events = snapshot.data!.docs;
+          if (!snapshot.hasData) {
+            return const Center(
+              child: Text("No Pending Events"),
+            );
+          }
+
+          // ======================================================
+          // IMPORTANT
+          //
+          // Do NOT use a Firestore equality query here.
+          //
+          // We normalize the status locally so:
+          //
+          // pending
+          // Pending
+          // PENDING
+          //
+          // are all treated as pending.
+          // ======================================================
+
+          final events = snapshot.data!.docs.where((doc) {
+            final data = doc.data();
+
+            final status =
+            data["status"]?.toString().trim().toLowerCase();
+
+            return status == "pending";
+          }).toList();
+
+          if (events.isEmpty) {
+            return const Center(
+              child: Text(
+                "No Pending Events",
+                style: TextStyle(
+                  fontSize: 16,
+                ),
+              ),
+            );
+          }
 
           return ListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: events.length,
-            itemBuilder: (context, index) {
 
+            itemBuilder: (context, index) {
               final doc = events[index];
 
-              final data =
-              doc.data() as Map<String, dynamic>;
+              final data = doc.data();
 
-              return Card(
-                margin:
-                const EdgeInsets.only(bottom: 16),
-                child: Padding(
-                  padding:
-                  const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment:
-                    CrossAxisAlignment.start,
-                    children: [
+              return EventCard(
+                docId: doc.id,
+                eventData: data,
 
-                      Text(
-                        data["title"] ?? "",
-                        style: const TextStyle(
-                          fontWeight:
-                          FontWeight.bold,
-                          fontSize: 18,
-                        ),
+                onView: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => EventDetailsScreen(
+                        docId: doc.id,
+                        eventData: data,
                       ),
+                    ),
+                  );
+                },
 
-                      const SizedBox(height: 8),
+                onApprove: () {
+                  _updateStatus(
+                    doc.id,
+                    "approved",
+                  );
+                },
 
-                      Text(
-                        data["description"] ??
-                            "",
-                      ),
-
-                      const SizedBox(height: 12),
-
-                      Row(
-                        children: [
-
-                          const Icon(
-                            Icons.location_on,
-                            color: Colors.red,
-                          ),
-
-                          const SizedBox(width: 6),
-
-                          Expanded(
-                            child: Text(
-                              data["location"] ??
-                                  "",
-                            ),
-                          ),
-                        ],
-                      ),
-
-                      const SizedBox(height: 16),
-
-                      Row(
-                        children: [
-
-                          Expanded(
-                            child:
-                            ElevatedButton.icon(
-                              onPressed: () {
-                                _updateStatus(
-                                  doc.id,
-                                  "approved",
-                                );
-                              },
-                              icon: const Icon(
-                                Icons.check,
-                              ),
-                              label: const Text(
-                                "Approve",
-                              ),
-                              style:
-                              ElevatedButton.styleFrom(
-                                backgroundColor:
-                                Colors.green,
-                                foregroundColor:
-                                Colors.white,
-                              ),
-                            ),
-                          ),
-
-                          const SizedBox(width: 12),
-
-                          Expanded(
-                            child:
-                            ElevatedButton.icon(
-                              onPressed: () {
-                                _updateStatus(
-                                  doc.id,
-                                  "rejected",
-                                );
-                              },
-                              icon: const Icon(
-                                Icons.close,
-                              ),
-                              label: const Text(
-                                "Reject",
-                              ),
-                              style:
-                              ElevatedButton.styleFrom(
-                                backgroundColor:
-                                Colors.red,
-                                foregroundColor:
-                                Colors.white,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+                onReject: () {
+                  _updateStatus(
+                    doc.id,
+                    "rejected",
+                  );
+                },
               );
             },
           );

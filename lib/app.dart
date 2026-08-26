@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'config/app_theme.dart';
+import 'core/theme/app_theme.dart';
 import 'screens/auth/auth_wrapper.dart';
-import 'package:provider/provider.dart';
-import 'services/settings_service.dart';
 
 class CityPulseApp extends StatelessWidget {
   const CityPulseApp({super.key});
@@ -16,9 +14,7 @@ class CityPulseApp extends StatelessWidget {
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
 
-      themeMode: context.watch<SettingsService>().darkMode
-          ? ThemeMode.dark
-          : ThemeMode.light,
+        themeMode: ThemeMode.system,
 
       home: const AuthWrapper(),
     );

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+
 import 'saved_places_screen.dart';
+import 'saved_news_screen.dart';
+import 'saved_events_screen.dart';
 
 class FavoritesScreen extends StatelessWidget {
   const FavoritesScreen({super.key});
@@ -18,41 +21,71 @@ class FavoritesScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
 
+          // =====================================================
+          // SAVED PLACES
+          // =====================================================
+
           _favoriteCard(
             context,
-            icon: Icons.place,
+            icon: Icons.location_on,
             color: Colors.red,
             title: "Saved Places",
-            subtitle: "Save and access your favourite places",onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) =>  SavedPlacesScreen(),
-              ),
-            );
-          },
+            subtitle: "Save and access your favourite places",
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                  const SavedPlacesScreen(),
+                ),
+              );
+            },
           ),
 
           const SizedBox(height: 18),
+
+          // =====================================================
+          // SAVED NEWS
+          // =====================================================
 
           _favoriteCard(
             context,
             icon: Icons.article,
             color: Colors.blue,
             title: "Saved News",
-            subtitle: "Coming Soon",
-            onTap: () {},
+            subtitle: "View your saved news",
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                  const SavedNewsScreen(),
+                ),
+              );
+            },
           ),
 
           const SizedBox(height: 18),
+
+          // =====================================================
+          // SAVED EVENTS
+          // =====================================================
 
           _favoriteCard(
             context,
             icon: Icons.event,
             color: Colors.orange,
             title: "Saved Events",
-            subtitle: "Coming Soon",
-            onTap: () {},
+            subtitle: "View your saved events",
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                  const SavedEventsScreen(),
+                ),
+              );
+            },
           ),
         ],
       ),
@@ -69,20 +102,27 @@ class FavoritesScreen extends StatelessWidget {
       }) {
     return Card(
       elevation: 3,
+
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
       ),
+
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
+
         child: Padding(
           padding: const EdgeInsets.all(18),
+
           child: Row(
             children: [
 
               CircleAvatar(
                 radius: 28,
-                backgroundColor: color.withOpacity(0.15),
+
+                backgroundColor:
+                color.withValues(alpha: 0.15),
+
                 child: Icon(
                   icon,
                   color: color,
@@ -94,11 +134,14 @@ class FavoritesScreen extends StatelessWidget {
 
               Expanded(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment:
+                  CrossAxisAlignment.start,
+
                   children: [
 
                     Text(
                       title,
+
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -109,6 +152,7 @@ class FavoritesScreen extends StatelessWidget {
 
                     Text(
                       subtitle,
+
                       style: const TextStyle(
                         color: Colors.grey,
                       ),

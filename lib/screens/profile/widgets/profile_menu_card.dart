@@ -7,7 +7,7 @@ import '../pages/my_contributions_screen.dart';
 class ProfileMenuCard extends StatelessWidget {
   final bool isAdmin;
 
-  ProfileMenuCard({
+  const ProfileMenuCard({
     super.key,
     required this.isAdmin,
   });

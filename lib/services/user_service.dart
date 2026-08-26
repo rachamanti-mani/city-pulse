@@ -4,6 +4,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import '../models/user_model.dart';
 
 class UserService {
+  UserService._();
+
+  static final UserService instance = UserService._();
+
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
@@ -42,6 +46,16 @@ class UserService {
       'fullName': fullName,
       'phone': phone,
       'city': city,
+    });
+  }
+
+  // ================= UPDATE FCM TOKEN =================
+
+  Future<void> updateFCMToken(String token) async {
+    final uid = _auth.currentUser!.uid;
+
+    await _firestore.collection('users').doc(uid).update({
+      'fcmToken': token,
     });
   }
 

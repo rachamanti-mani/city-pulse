@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
 import '../../../models/user_model.dart';
-import '../../../services/settings_service.dart';
+import '../../../services/location_service.dart';
 import '../../../services/user_service.dart';
 
 class ProfileHeader extends StatefulWidget {
@@ -13,7 +12,34 @@ class ProfileHeader extends StatefulWidget {
 }
 
 class _ProfileHeaderState extends State<ProfileHeader> {
-  final UserService _userService = UserService();
+  final UserService _userService = UserService.instance;
+
+  String currentLocation = "Getting location...";
+
+  @override
+  void initState() {
+    super.initState();
+    loadCurrentLocation();
+  }
+
+  Future<void> loadCurrentLocation() async {
+    try {
+      final city = await LocationService().getCurrentAddress();
+
+      if (!mounted) return;
+
+      setState(() {
+        currentLocation = city;
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        currentLocation = "Location Unavailable";
+      });
+    }
+  }
+
   String getRoleText(String role) {
     switch (role) {
       case "super_admin":
@@ -26,10 +52,9 @@ class _ProfileHeaderState extends State<ProfileHeader> {
         return "👤 Citizen";
     }
   }
+
   @override
   Widget build(BuildContext context) {
-    final settings = context.watch<SettingsService>();
-
     return StreamBuilder<UserModel>(
       stream: _userService.getCurrentUserStream(),
       builder: (context, snapshot) {
@@ -86,6 +111,7 @@ class _ProfileHeaderState extends State<ProfileHeader> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
+
               const SizedBox(height: 8),
 
               Container(
@@ -94,7 +120,7 @@ class _ProfileHeaderState extends State<ProfileHeader> {
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.2),
+                  color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -106,6 +132,7 @@ class _ProfileHeaderState extends State<ProfileHeader> {
                   ),
                 ),
               ),
+
               const SizedBox(height: 6),
 
               Text(
@@ -164,7 +191,7 @@ class _ProfileHeaderState extends State<ProfileHeader> {
               const SizedBox(height: 4),
 
               Text(
-                settings.location,
+                currentLocation,
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 17,

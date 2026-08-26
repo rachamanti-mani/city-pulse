@@ -4,6 +4,7 @@ class Contribution {
   final String type;
   final String status;
   final DateTime date;
+  final String? rejectionReason;
 
   Contribution({
     required this.id,
@@ -11,5 +12,6 @@ class Contribution {
     required this.type,
     required this.status,
     required this.date,
+    this.rejectionReason,
   });
 }

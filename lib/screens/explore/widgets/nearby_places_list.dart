@@ -46,7 +46,7 @@ class NearbyPlacesList extends StatelessWidget {
           duration: const Duration(milliseconds: 250),
           margin: const EdgeInsets.only(bottom: 10),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.blue.withOpacity(0.08) : Colors.white,
+            color: isSelected ? Colors.blue.withValues(alpha: 0.08) : Colors.white,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isSelected ? Colors.blue : Colors.grey.shade300,
@@ -54,7 +54,7 @@ class NearbyPlacesList extends StatelessWidget {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withValues(alpha: 0.05),
                 blurRadius: 6,
                 offset: const Offset(0, 2),
               ),

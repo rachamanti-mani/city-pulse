@@ -7,6 +7,8 @@ class CityEvent {
   final String location;
   final String date;
   final String time;
+  final List<String> imageUrls;
+  final String? externalLink;
   final Timestamp? timestamp;
 
   CityEvent({
@@ -16,6 +18,8 @@ class CityEvent {
     required this.location,
     required this.date,
     required this.time,
+    required this.imageUrls,
+    this.externalLink,
     this.timestamp,
   });
 
@@ -29,6 +33,10 @@ class CityEvent {
       location: data['location'] ?? '',
       date: data['date'] ?? '',
       time: data['time'] ?? '',
+      imageUrls: List<String>.from(
+        data['imageUrls'] ?? [],
+      ),
+      externalLink: data['externalLink']?.toString(),
       timestamp: data['timestamp'] as Timestamp?,
     );
   }

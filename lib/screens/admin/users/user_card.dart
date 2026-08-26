@@ -6,11 +6,13 @@ import 'user_details_screen.dart';
 class UserCard extends StatelessWidget {
   final String userId;
   final Map<String, dynamic> userData;
+  final bool canChangeRole;
 
   const UserCard({
     super.key,
     required this.userId,
     required this.userData,
+    required this.canChangeRole,
   });
 
   String getRoleText(String role) {
@@ -98,7 +100,7 @@ class UserCard extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: getRoleColor(role).withOpacity(0.15),
+                          color: getRoleColor(role).withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
@@ -165,19 +167,22 @@ class UserCard extends StatelessWidget {
 
                 const SizedBox(width: 10),
 
-                Expanded(
-                  child: ElevatedButton.icon(
-                    icon: const Icon(Icons.swap_horiz),
-                    label: const Text("Role"),
-                    onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("Change Role feature coming next"),
-                        ),
-                      );
-                    },
+                if (canChangeRole)
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      icon: const Icon(Icons.swap_horiz),
+                      label: const Text("Role"),
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (_) => ChangeRoleDialog(
+                            userId: userId,
+                            currentRole: role,
+                          ),
+                        );
+                      },
+                    ),
                   ),
-                ),
               ],
             ),
           ],
